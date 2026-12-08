@@ -82,3 +82,9 @@ The bucket is private. CloudFront reads it through Origin Access Control, and th
 ## Background
 
 This started as a hands-on project for my postgraduate degree in Cloud Computing at XP Educação, and it is independent of any employer.
+
+The AWS environment built for the project has since been torn down, so there is no live demo. To see a preview, deploy the stack to your own account, or open the demo page locally as described above.
+
+## License
+
+[MIT](LICENSE)
