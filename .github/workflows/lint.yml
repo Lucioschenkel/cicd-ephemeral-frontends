@@ -1,0 +1,39 @@
+name: Lint
+
+# Static checks that need no AWS credentials and download no Terraform
+# providers. TFLint uses only its bundled Terraform ruleset (no plugins).
+# `terraform fmt`/`validate` are left out for now: they need HashiCorp
+# downloads, which are on hold after HashiCorp's signing-key incident
+# (HCSEC-2026-64).
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+        with:
+          tflint_version: v0.65.0
+
+      - name: TFLint
+        run: tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl" --format compact
+
+      # ShellCheck and Node.js come preinstalled on the ubuntu-latest runner.
+      - name: ShellCheck
+        run: shellcheck .github/scripts/*.sh
+
+      - name: JavaScript syntax
+        run: |
+          node --check apps/frontend/main.js
+          node --check infra/modules/lambda_edge/lambda_templates/index.js
+          node --check infra/modules/lambda_edge/lambda_templates/viewer-request.js

@@ -1,13 +1,17 @@
 name: Deploy infra
 
+# Manual only. The automatic triggers are disabled because the AWS environment
+# this workflow deploys to has been torn down: on a push or pull request, it
+# would fail at the AWS login step. To use it again, provision the stack
+# (see README), set the repository secrets, and restore the triggers below.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - 'infra/**'
-  pull_request:
+  # push:
+  #   branches:
+  #     - main
+  #   paths:
+  #     - 'infra/**'
+  # pull_request:
 
 permissions:
   id-token: write

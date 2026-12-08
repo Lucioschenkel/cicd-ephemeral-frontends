@@ -44,7 +44,7 @@ resource "aws_cloudfront_distribution" "cloudfront_distro" {
   }
 
   enabled    = true
-  web_acl_id = var.web_acl_id  # This should be the full ARN of the WAF WebACL
+  web_acl_id = var.web_acl_id # This should be the full ARN of the WAF WebACL
 
   restrictions {
     geo_restriction {

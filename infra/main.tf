@@ -28,7 +28,7 @@ module "waf" {
 
   acl_name_prefix = var.project_name
   rate_limit      = 3000 # Adjust based on your expected traffic patterns
-  
+
   tags = var.default_project_tags
 }
 
