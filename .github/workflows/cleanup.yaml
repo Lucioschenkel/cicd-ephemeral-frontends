@@ -12,7 +12,14 @@ permissions:
 jobs:
   cleanup:
     runs-on: ubuntu-latest
+    env:
+      # Passed through env, never interpolated into scripts (see ci.yml).
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      S3_BUCKET_NAME: ${{ secrets.S3_BUCKET_NAME }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Setup AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -21,11 +28,9 @@ jobs:
 
       - name: Get deployment name
         id: get-deployment-name
-        run: |
-          deployment_name=$(echo "${{ github.event.pull_request.head.ref }}" | tr '\/' '-' )
-          echo "deployment_name=$deployment_name" >> $GITHUB_OUTPUT
+        run: echo "deployment_name=$(.github/scripts/deployment-name.sh "$HEAD_REF")" >> "$GITHUB_OUTPUT"
 
       - name: Delete ephemeral deployment
-        run: |
-          aws s3 rm --recursive s3://${{ secrets.S3_BUCKET_NAME }}/${{ steps.get-deployment-name.outputs.deployment_name }}/
-
+        env:
+          DEPLOYMENT_NAME: ${{ steps.get-deployment-name.outputs.deployment_name }}
+        run: aws s3 rm --recursive "s3://${S3_BUCKET_NAME}/${DEPLOYMENT_NAME}/"

@@ -8,29 +8,35 @@ permissions:
   pull-requests: write
 
 jobs:
-  ci:
-    name: Validate & Deploy
+  deploy-preview:
+    name: Deploy preview
     runs-on: ubuntu-latest
+    env:
+      # Pull request fields are passed through env, never interpolated into scripts,
+      # so a crafted branch name can't inject shell commands.
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      S3_BUCKET_NAME: ${{ secrets.S3_BUCKET_NAME }}
+      APP_BASE_DOMAIN: ${{ secrets.APP_BASE_DOMAIN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup node
-        uses: actions/setup-node@v4
-        with:
-          cache: npm
-          node-version: 20
-  
-      - name: Install dependencies
-        run: npm ci
+      - name: Get deployment name
+        id: get-deployment-name
+        run: echo "deployment_name=$(.github/scripts/deployment-name.sh "$HEAD_REF")" >> "$GITHUB_OUTPUT"
 
-      - name: Build
-        working-directory: apps/frontend
-        run: npm run build
-
-      - name: Test
-        working-directory: apps/frontend
-        run: npm run test --if-present
+      # The frontend is plain HTML, CSS and JavaScript: there is nothing to install or build.
+      - name: Write build info
+        run: |
+          jq -n \
+            --arg branch "$HEAD_REF" \
+            --arg sha "$HEAD_SHA" \
+            --argjson pr "$PR_NUMBER" \
+            --arg deployedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{branch: $branch, sha: $sha, pr: $pr, deployedAt: $deployedAt}' \
+            > apps/frontend/build-info.json
 
       - name: Setup AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -38,18 +44,15 @@ jobs:
           aws-region: ${{ secrets.AWS_REGION }}
           role-to-assume: ${{ secrets.AWS_ROLE }}
 
-      - name: Get deployment name
-        id: get-deployment-name
-        run: |
-          deployment_name=$(echo "${{ github.event.pull_request.head.ref }}" | tr '\/' '-' )
-          echo "deployment_name=$deployment_name" >> $GITHUB_OUTPUT
-
       - name: Deploy
-        run: |
-          aws s3 sync ./apps/frontend/dist s3://${{ secrets.S3_BUCKET_NAME }}/${{ steps.get-deployment-name.outputs.deployment_name }}
+        env:
+          DEPLOYMENT_NAME: ${{ steps.get-deployment-name.outputs.deployment_name }}
+        run: aws s3 sync ./apps/frontend "s3://${S3_BUCKET_NAME}/${DEPLOYMENT_NAME}" --delete
 
       - name: Comment PR
-        uses: thollander/actions-comment-pull-request@v2
-        with:
-          message: |
-            Branch deployed to https://${{ steps.get-deployment-name.outputs.deployment_name }}.${{ secrets.APP_BASE_DOMAIN }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOYMENT_NAME: ${{ steps.get-deployment-name.outputs.deployment_name }}
+        run: |
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --body "Branch deployed to https://${DEPLOYMENT_NAME}.${APP_BASE_DOMAIN}"

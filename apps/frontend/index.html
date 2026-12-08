@@ -1,13 +1,38 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ephemeral frontend preview</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="main.js" defer></script>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <main>
+      <p class="eyebrow">Ephemeral frontend preview</p>
+      <h1>You're viewing <code data-preview>this preview</code></h1>
+      <p>
+        Every pull request gets its own copy of this site at its own subdomain. CloudFront reads the
+        subdomain and serves the matching folder from a shared S3 bucket. The preview is deleted
+        when the pull request closes.
+      </p>
+
+      <dl data-build-info hidden>
+        <dt>Pull request</dt>
+        <dd data-field="pr"></dd>
+        <dt>Branch</dt>
+        <dd data-field="branch"></dd>
+        <dt>Commit</dt>
+        <dd data-field="sha"></dd>
+        <dt>Deployed</dt>
+        <dd data-field="deployedAt"></dd>
+      </dl>
+
+      <p class="footnote">
+        Source and infrastructure:
+        <a href="https://github.com/Lucioschenkel/cicd-ephemeral-frontends">github.com/Lucioschenkel/cicd-ephemeral-frontends</a>
+      </p>
+    </main>
   </body>
 </html>
