@@ -30,7 +30,10 @@ jobs:
 
       # ShellCheck and Node.js come preinstalled on the ubuntu-latest runner.
       - name: ShellCheck
-        run: shellcheck .github/scripts/*.sh
+        run: shellcheck .github/scripts/*.sh tests/*.sh
+
+      - name: Tests
+        run: bash tests/deployment-name.test.sh
 
       - name: JavaScript syntax
         run: |

@@ -40,9 +40,10 @@ The bucket is private. CloudFront reads it through Origin Access Control, and th
 | `.github/workflows/ci.yml` | Deploys the preview and comments its URL on the pull request. |
 | `.github/workflows/cleanup.yaml` | Deletes the preview when the pull request closes. |
 | `.github/workflows/infra.yml` | Runs `terraform validate` and `plan`, then `apply` on `main`. Manual-only for now, because the AWS environment is torn down; the file explains how to re-enable the automatic triggers. |
-| `.github/workflows/lint.yml` | TFLint on the Terraform code, ShellCheck on the scripts, and a syntax check of the JavaScript. Runs on every push and pull request, with no AWS credentials. |
+| `.github/workflows/lint.yml` | TFLint on the Terraform code, ShellCheck on the scripts, the tests in `tests/`, and a syntax check of the JavaScript. Runs on every push and pull request, with no AWS credentials. |
 | `.tflint.hcl` | TFLint configuration. It uses the bundled Terraform ruleset, so there are no plugins to download. |
 | `.github/scripts/deployment-name.sh` | Turns a branch name into a valid subdomain label. Shared by both preview workflows. |
+| `tests/deployment-name.test.sh` | Tests for `deployment-name.sh`: common branch names, shell metacharacters, the 63-character limit and the known name collisions. Run it with `bash tests/deployment-name.test.sh`; it needs only Bash. |
 
 ## Setting it up
 
